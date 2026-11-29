@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Upload, Sparkles, Wand2, ArrowRight, AlertCircle, Image as ImageIcon } from 'lucide-react';
-import { StickerStyle, STICKER_STYLES, generateStickerSheet } from '../services/geminiService';
+import { StickerStyle, STICKER_STYLES, StickerScale, STICKER_SCALES, generateStickerSheet } from '../services/geminiService';
 import { GenerationState } from '../types';
 import '../shojo.css';
 
@@ -19,6 +19,7 @@ const StickerGeneratorPanel: React.FC<StickerGeneratorPanelProps> = ({ onGenerat
         isGenerating: false,
         error: null
     });
+    const [selectedScale, setSelectedScale] = useState<StickerScale>('1:1');
 
     const selectedStyle = STICKER_STYLES.find(s => s.id === state.selectedStyleId) || STICKER_STYLES[0];
 
@@ -47,7 +48,8 @@ const StickerGeneratorPanel: React.FC<StickerGeneratorPanelProps> = ({ onGenerat
             const generatedImageUrl = await generateStickerSheet(
                 state.referenceImage,
                 selectedStyle,
-                state.customStyle || undefined
+                state.customStyle || undefined,
+                selectedScale
             );
 
             setState(prev => ({
@@ -142,6 +144,24 @@ const StickerGeneratorPanel: React.FC<StickerGeneratorPanelProps> = ({ onGenerat
                     onChange={(e) => setState(prev => ({ ...prev, customStyle: e.target.value }))}
                     rows={4}
                 />
+            </div>
+
+            {/* Scale Selector */}
+            <div className="generator-section">
+                <label className="section-label">贴纸比例</label>
+                <div className="style-grid">
+                    {STICKER_SCALES.map(scale => (
+                        <button
+                            key={scale.id}
+                            className={`style-btn ${selectedScale === scale.id ? 'selected' : ''}`}
+                            onClick={() => setSelectedScale(scale.id)}
+                            title={scale.description}
+                        >
+                            <span className="style-name">{scale.name}</span>
+                            <span className="style-desc">{scale.description}</span>
+                        </button>
+                    ))}
+                </div>
             </div>
 
             {/* Generate Button */}

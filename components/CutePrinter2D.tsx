@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import '../shojo.css';
 import { Sparkles, Heart, Star, CloudUpload, Power, Scissors, Wand2, Image as ImageIcon, HelpCircle, X, Loader2 } from 'lucide-react';
-import { generateStickerSheet } from '../services/geminiService';
+import { StickerStyle, STICKER_STYLES, StickerScale, STICKER_SCALES, generateStickerSheet } from '../services/geminiService';
 
 interface CutePrinterProps {
     status: 'idle' | 'uploading' | 'generating' | 'processing' | 'complete' | 'error';
@@ -18,6 +18,9 @@ const CutePrinter2D: React.FC<CutePrinterProps> = ({ status, progress, message, 
     const sheetInputRef = useRef<HTMLInputElement>(null);
     const [referenceImage, setReferenceImage] = useState<string | null>(null);
     const [customStyle, setCustomStyle] = useState('');
+    const [selectedStyleId, setSelectedStyleId] = useState('line_cute');
+    const [selectedScale, setSelectedScale] = useState<StickerScale>('1:1');
+    const selectedStyle = STICKER_STYLES.find(style => style.id === selectedStyleId) || STICKER_STYLES[0];
     const [isGenerating, setIsGenerating] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [showInstructions, setShowInstructions] = useState(false);
@@ -139,7 +142,9 @@ const CutePrinter2D: React.FC<CutePrinterProps> = ({ status, progress, message, 
         try {
             const generatedImageUrl = await generateStickerSheet(
                 referenceImage,
+                selectedStyle,
                 customStyle || undefined,
+                selectedScale,
                 apiKey
             );
             onGenerated(generatedImageUrl);
@@ -154,6 +159,7 @@ const CutePrinter2D: React.FC<CutePrinterProps> = ({ status, progress, message, 
     const handleReset = () => {
         setReferenceImage(null);
         setCustomStyle('');
+        setSelectedScale('1:1');
         setError(null);
     };
 
@@ -223,6 +229,36 @@ const CutePrinter2D: React.FC<CutePrinterProps> = ({ status, progress, message, 
                         onChange={(e) => setCustomStyle(e.target.value)}
                         rows={2}
                     />
+
+                    {/* Quick Style Chips */}
+                    <div className="flex flex-wrap gap-1 mt-2">
+                        {STICKER_STYLES.map(style => (
+                            <button
+                                key={style.id}
+                                className={`style-chip ${selectedStyleId === style.id ? 'selected' : ''}`}
+                                onClick={() => setSelectedStyleId(style.id)}
+                            >
+                                {style.name}
+                            </button>
+                        ))}
+                    </div>
+
+                    {/* Scale Selector */}
+                    <div className="mt-2">
+                        <div className="text-xs font-semibold text-gray-600 mb-1">贴纸比例</div>
+                        <div className="flex flex-wrap gap-1">
+                            {STICKER_SCALES.map(scale => (
+                                <button
+                                    key={scale.id}
+                                    className={`style-chip ${selectedScale === scale.id ? 'selected' : ''}`}
+                                    onClick={() => setSelectedScale(scale.id)}
+                                    title={scale.description}
+                                >
+                                    {scale.name}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
                 </div>
             )}
 
