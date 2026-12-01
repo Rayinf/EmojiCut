@@ -125,8 +125,8 @@ export const STICKER_STYLES: StickerStyle[] = [
  * Uses English to save tokens while ensuring accuracy
  */
 const buildStickerPrompt = (
-  style: StickerStyle, 
-  customStyle?: string, 
+  style: StickerStyle,
+  customStyle?: string,
   scale: StickerScale = '1:1'
 ): string => {
   const basePrompt = `Design a cute chibi character from the reference image and generate 16 LINE-style stickers. Requirements:
@@ -168,7 +168,7 @@ Ensure all stickers fully match the above style characteristics.`;
 If the character is from a known IP (anime, game, movie, etc.), reference popular canon plot points, iconic lines, or fandom memes when creating stickers. Stay true to the character's personality and known catchphrases.`;
 
   // Add emphasis for custom style
-  const emphasis = hasCustomStyle 
+  const emphasis = hasCustomStyle
     ? `\n\n⚠️ IMPORTANT: User has explicitly specified style requirements. Strictly follow the user's style description to ensure generated stickers fully meet user expectations.`
     : '';
 
